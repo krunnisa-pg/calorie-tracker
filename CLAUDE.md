@@ -1,0 +1,80 @@
+# Calorie Tracker
+
+A single-page web app for tracking daily food intake with macros. No login, no accounts — just open and track.
+
+## Running the App
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm run lint       # ESLint check
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| Database | SQLite via better-sqlite3 |
+| Runtime | Node.js ≥ 18 |
+
+## Folder Structure
+
+```
+src/
+  app/
+    page.tsx              # Main page (client component)
+    layout.tsx            # Root layout
+    api/
+      log/route.ts        # GET (fetch entries) + POST (add entry)
+      log/[id]/route.ts   # DELETE (remove entry)
+  components/
+    MacroSummary.tsx      # Daily calorie + macro totals bar
+    FoodSearch.tsx        # Searchable preset food grid
+    FoodLog.tsx           # Today's log list
+    FoodCard.tsx          # Single log entry row
+  lib/
+    db.ts                 # SQLite connection + schema init
+    foods.ts              # 24 preset foods with full macros
+    types.ts              # Food and LogEntry interfaces
+.data/
+  calorie-tracker.db      # SQLite database (gitignored)
+docs/
+  2026-06-23-initial-build.md
+```
+
+## Data Model
+
+```typescript
+interface Food {
+  id: string; name: string;
+  calories: number; protein: number; carbs: number; fat: number;
+  servingSize: string;
+}
+
+interface LogEntry {
+  id: number; foodId: string; foodName: string;
+  calories: number; protein: number; carbs: number; fat: number;
+  servingSize: string; quantity: number; date: string; createdAt: string;
+}
+```
+
+## API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/log?date=YYYY-MM-DD` | Fetch entries for a date |
+| POST | `/api/log` | Add a log entry |
+| DELETE | `/api/log/:id` | Remove a log entry |
+
+## What's Next
+
+- Custom quantity / serving size input per entry
+- Date picker to view past days
+- Daily calorie goal with progress bar
+- Custom food entry form
+- Weekly summary chart
+- CSV export
