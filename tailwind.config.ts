@@ -11,12 +11,18 @@ const config: Config = {
       colors: {
         ground: "#F5F3EE",
         ink: "#1A1916",
-        forest: "#2A5F3C",
-        "forest-50": "#E8F2EC",
-        "forest-200": "#B5D4BF",
-        honey: "#C17C2B",
-        "honey-50": "#FDF3E7",
         mist: "#928E86",
+        forest: {
+          DEFAULT: "#2A5F3C",
+          50: "#E8F2EC",
+          100: "#D4E8DB",
+          200: "#B5D4BF",
+          700: "#1E4A2D",
+        },
+        honey: {
+          DEFAULT: "#C17C2B",
+          50: "#FDF3E7",
+        },
       },
     },
   },

@@ -9,16 +9,23 @@ interface Props {
 
 export default function FoodSearch({ onAdd }: Props) {
   const [query, setQuery] = useState("");
+  const [flash, setFlash] = useState<string | null>(null);
 
   const filtered = FOODS.filter((f) =>
     f.name.toLowerCase().includes(query.toLowerCase())
   );
 
+  const handleAdd = (food: Food) => {
+    onAdd(food);
+    setFlash(food.id);
+    setTimeout(() => setFlash(null), 800);
+  };
+
   return (
     <div>
       <div className="relative mb-3">
         <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-mist"
+          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-mist pointer-events-none"
           fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
@@ -33,24 +40,45 @@ export default function FoodSearch({ onAdd }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-center text-mist text-sm py-8">No foods match &ldquo;{query}&rdquo;</p>
+        <p className="text-center text-mist text-sm py-8">
+          No foods match &ldquo;{query}&rdquo;
+        </p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1">
-          {filtered.map((food) => (
-            <button
-              key={food.id}
-              onClick={() => onAdd(food)}
-              className="text-left border border-stone-100 rounded-xl p-3 hover:border-forest-200 hover:bg-forest-50 transition-colors group"
-            >
-              <p className="text-sm font-medium text-ink leading-tight group-hover:text-forest transition-colors">
-                {food.name}
-              </p>
-              <p className="font-mono text-xs text-mist mt-1 tabular-nums">
-                {food.calories} kcal
-              </p>
-              <p className="text-xs text-stone-300 mt-0.5">{food.servingSize}</p>
-            </button>
-          ))}
+        <div className="relative">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1">
+            {filtered.map((food) => (
+              <button
+                key={food.id}
+                onClick={() => handleAdd(food)}
+                className={`text-left rounded-xl p-3 transition-colors border group ${
+                  flash === food.id
+                    ? "bg-forest-50 border-forest-200"
+                    : "border-stone-100 hover:border-forest-200 hover:bg-forest-50"
+                }`}
+              >
+                {flash === food.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <svg className="w-4 h-4 text-forest flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <p className="text-sm font-medium text-forest leading-tight truncate">Added!</p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm font-medium text-ink leading-tight group-hover:text-forest transition-colors">
+                      {food.name}
+                    </p>
+                    <p className="font-mono text-xs text-mist mt-1 tabular-nums">
+                      {food.calories} kcal
+                    </p>
+                    <p className="text-xs text-stone-300 mt-0.5">{food.servingSize}</p>
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+          {/* Scroll fade */}
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none rounded-b-xl" />
         </div>
       )}
     </div>

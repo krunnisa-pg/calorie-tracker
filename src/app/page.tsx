@@ -100,17 +100,23 @@ export default function Home() {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-6 pb-12">
+    <main className="max-w-2xl mx-auto px-4 py-6 pb-16">
       {/* Header */}
       <header className="flex items-center justify-between mb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xl">🌿</span>
-            <h1 className="text-xl font-semibold text-ink tracking-tight">Calorie Tracker</h1>
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center text-lg flex-shrink-0">
+            🌿
           </div>
-          <p className="text-mist text-sm ml-7">
-            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-          </p>
+          <div>
+            <h1 className="text-base font-semibold text-ink leading-tight">Calorie Tracker</h1>
+            <p className="text-xs text-mist leading-tight">
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </p>
+          </div>
         </div>
       </header>
 
@@ -130,20 +136,22 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm mb-5 overflow-hidden">
             {/* Meal selector */}
             <div className="px-4 pt-4 pb-3 border-b border-stone-100">
-              <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-2.5">Logging for</p>
-              <div className="flex gap-2">
+              <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-2.5">
+                Adding to
+              </p>
+              <div className="flex gap-2 flex-wrap">
                 {MEAL_TYPES.map((m) => (
                   <button
                     key={m}
                     onClick={() => setMeal(m)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                       meal === m
                         ? "bg-forest text-white"
                         : "bg-stone-100 text-mist hover:bg-stone-200 hover:text-ink"
                     }`}
                   >
-                    <span>{MEAL_ICONS[m]}</span>
-                    {m}
+                    <span className="text-sm leading-none">{MEAL_ICONS[m]}</span>
+                    <span>{m}</span>
                   </button>
                 ))}
               </div>
@@ -155,12 +163,16 @@ export default function Home() {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-1.5 ${
+                  className={`flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-1.5 relative ${
                     tab === t.key
-                      ? "text-forest border-b-2 border-forest bg-forest-50"
-                      : "text-mist hover:text-ink hover:bg-stone-50"
+                      ? "text-forest"
+                      : "text-mist hover:text-ink"
                   }`}
                 >
+                  {/* Active underline indicator */}
+                  {tab === t.key && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-forest rounded-t-full" />
+                  )}
                   <span className="text-base leading-none">{t.icon}</span>
                   {t.label}
                 </button>

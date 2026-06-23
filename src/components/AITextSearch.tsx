@@ -8,7 +8,7 @@ interface Props {
 
 function Spinner() {
   return (
-    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+    <svg className="animate-spin h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="none">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
     </svg>
@@ -20,12 +20,14 @@ export default function AITextSearch({ onAdd }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AIFoodResult | null>(null);
+  const [added, setAdded] = useState<Set<number>>(new Set());
 
   const handleAnalyze = async () => {
     if (!query.trim()) return;
     setLoading(true);
     setError(null);
     setResult(null);
+    setAdded(new Set());
     try {
       const res = await fetch("/api/ai/text", {
         method: "POST",
@@ -39,6 +41,18 @@ export default function AITextSearch({ onAdd }: Props) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAdd = (item: AIFoodItem, i: number) => {
+    onAdd(item);
+    setAdded((prev) => new Set(Array.from(prev).concat(i)));
+    setTimeout(() => {
+      setAdded((prev) => {
+        const next = new Set(prev);
+        next.delete(i);
+        return next;
+      });
+    }, 1800);
   };
 
   return (
@@ -56,7 +70,7 @@ export default function AITextSearch({ onAdd }: Props) {
         <button
           onClick={handleAnalyze}
           disabled={loading || !query.trim()}
-          className="bg-forest text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[#235232] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 whitespace-nowrap"
+          className="bg-forest text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-forest-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 whitespace-nowrap"
         >
           {loading && <Spinner />}
           {loading ? "Analyzing…" : "Analyze"}
@@ -78,15 +92,13 @@ export default function AITextSearch({ onAdd }: Props) {
 
       {result && (
         <div>
-          <div className="flex items-center justify-between mb-2.5 px-1">
-            <p className="text-xs text-mist">
-              {result.description} &middot;{" "}
-              <span className="font-mono tabular-nums text-forest font-medium">
-                {result.totalCalories} kcal
-              </span>{" "}
-              total
-            </p>
-          </div>
+          <p className="text-xs text-mist mb-2.5 px-1">
+            {result.description} &middot;{" "}
+            <span className="font-mono tabular-nums text-forest font-medium">
+              {result.totalCalories} kcal
+            </span>{" "}
+            total
+          </p>
           <div className="flex flex-col gap-2">
             {result.items.map((item, i) => (
               <div
@@ -100,10 +112,24 @@ export default function AITextSearch({ onAdd }: Props) {
                   </p>
                 </div>
                 <button
-                  onClick={() => onAdd(item)}
-                  className="ml-3 bg-forest-50 text-forest border border-forest-200 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-forest hover:text-white hover:border-forest transition-colors whitespace-nowrap"
+                  onClick={() => handleAdd(item, i)}
+                  disabled={added.has(i)}
+                  className={`ml-3 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
+                    added.has(i)
+                      ? "bg-forest text-white cursor-default"
+                      : "bg-forest-50 text-forest border border-forest-200 hover:bg-forest hover:text-white hover:border-forest"
+                  }`}
                 >
-                  + Add
+                  {added.has(i) ? (
+                    <>
+                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                      Added
+                    </>
+                  ) : (
+                    "+ Add"
+                  )}
                 </button>
               </div>
             ))}
