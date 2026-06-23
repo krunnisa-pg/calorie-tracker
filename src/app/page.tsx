@@ -25,6 +25,12 @@ function aiItemToLogPayload(item: AIFoodItem, date: string) {
   };
 }
 
+const TABS: { key: Tab; label: string; icon: string }[] = [
+  { key: "quick", label: "Quick Add", icon: "⚡" },
+  { key: "text",  label: "Describe",  icon: "✍️" },
+  { key: "photo", label: "Photo",     icon: "📷" },
+];
+
 export default function Home() {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,42 +76,56 @@ export default function Home() {
     fetchEntries();
   };
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "quick", label: "Quick Add" },
-    { key: "text",  label: "Describe Meal" },
-    { key: "photo", label: "Photo" },
-  ];
-
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Calorie Tracker</h1>
+      {/* Header */}
+      <header className="mb-6">
+        <div className="flex items-center gap-2 mb-0.5">
+          <span className="text-xl">🌿</span>
+          <h1 className="text-xl font-semibold text-ink tracking-tight">Calorie Tracker</h1>
+        </div>
+        <p className="text-mist text-sm ml-7">
+          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+        </p>
+      </header>
 
       {loading ? (
-        <p className="text-center text-gray-400 py-20">Loading&hellip;</p>
+        <div className="flex items-center justify-center py-24 gap-2 text-mist">
+          <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+          </svg>
+          <span className="text-sm">Loading your log&hellip;</span>
+        </div>
       ) : (
         <>
           <MacroSummary entries={entries} />
 
-          <div className="bg-white rounded-2xl shadow-sm p-4 mb-6">
-            <div className="flex gap-1 mb-4 bg-gray-100 rounded-xl p-1">
-              {tabs.map((t) => (
+          {/* Add food panel */}
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm mb-5 overflow-hidden">
+            {/* Tab bar */}
+            <div className="flex border-b border-stone-100">
+              {TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex-1 py-1.5 text-sm font-medium rounded-lg transition-colors ${
+                  className={`flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-1.5 ${
                     tab === t.key
-                      ? "bg-white text-gray-900 shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                      ? "text-forest border-b-2 border-forest bg-forest-50"
+                      : "text-mist hover:text-ink hover:bg-stone-50"
                   }`}
                 >
+                  <span className="text-base leading-none">{t.icon}</span>
                   {t.label}
                 </button>
               ))}
             </div>
 
-            {tab === "quick" && <FoodSearch onAdd={handleAddFood} />}
-            {tab === "text"  && <AITextSearch onAdd={handleAddAIItem} />}
-            {tab === "photo" && <AIImageUpload onAdd={handleAddAIItem} />}
+            <div className="p-4">
+              {tab === "quick" && <FoodSearch onAdd={handleAddFood} />}
+              {tab === "text"  && <AITextSearch onAdd={handleAddAIItem} />}
+              {tab === "photo" && <AIImageUpload onAdd={handleAddAIItem} />}
+            </div>
           </div>
 
           <FoodLog entries={entries} onDelete={handleDelete} />

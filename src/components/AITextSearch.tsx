@@ -6,6 +6,15 @@ interface Props {
   onAdd: (item: AIFoodItem) => void;
 }
 
+function Spinner() {
+  return (
+    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+    </svg>
+  );
+}
+
 export default function AITextSearch({ onAdd }: Props) {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,49 +50,58 @@ export default function AITextSearch({ onAdd }: Props) {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAnalyze()}
           placeholder="e.g. grilled chicken with rice and salad&hellip;"
-          className="flex-1 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+          className="flex-1 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-ink placeholder-mist focus:outline-none focus:ring-2 focus:ring-forest focus:border-transparent transition-shadow"
           disabled={loading}
         />
         <button
           onClick={handleAnalyze}
           disabled={loading || !query.trim()}
-          className="bg-green-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="bg-forest text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[#235232] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2 whitespace-nowrap"
         >
+          {loading && <Spinner />}
           {loading ? "Analyzing…" : "Analyze"}
         </button>
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 text-gray-400 text-sm py-4 justify-center">
-          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-          </svg>
-          Asking Gemini&hellip;
+        <div className="flex items-center gap-2 text-mist text-sm py-6 justify-center">
+          <Spinner />
+          <span>Gemini is estimating nutrition&hellip;</span>
         </div>
       )}
 
       {error && (
-        <p className="text-red-500 text-sm bg-red-50 rounded-xl px-4 py-3">{error}</p>
+        <div className="bg-rose-50 border border-rose-100 rounded-xl px-4 py-3 mt-2">
+          <p className="text-rose-600 text-sm">{error}</p>
+        </div>
       )}
 
       {result && (
         <div>
-          <p className="text-xs text-gray-400 mb-2">
-            {result.description} &middot; {result.totalCalories} kcal total
-          </p>
+          <div className="flex items-center justify-between mb-2.5 px-1">
+            <p className="text-xs text-mist">
+              {result.description} &middot;{" "}
+              <span className="font-mono tabular-nums text-forest font-medium">
+                {result.totalCalories} kcal
+              </span>{" "}
+              total
+            </p>
+          </div>
           <div className="flex flex-col gap-2">
             {result.items.map((item, i) => (
-              <div key={i} className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">
-                <div>
-                  <p className="text-sm font-medium text-gray-800">{item.name}</p>
-                  <p className="text-xs text-gray-400">
-                    {item.servingSize} &middot; {item.calories} kcal &middot; P {item.protein}g &middot; C {item.carbs}g &middot; F {item.fat}g
+              <div
+                key={i}
+                className="flex items-center justify-between bg-stone-50 rounded-xl px-4 py-3 border border-stone-100"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink">{item.name}</p>
+                  <p className="text-xs text-mist font-mono tabular-nums mt-0.5">
+                    {item.servingSize} &middot; {item.calories} kcal &middot; P{item.protein}g C{item.carbs}g F{item.fat}g
                   </p>
                 </div>
                 <button
                   onClick={() => onAdd(item)}
-                  className="ml-4 bg-green-100 text-green-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-green-200 transition-colors"
+                  className="ml-3 bg-forest-50 text-forest border border-forest-200 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-forest hover:text-white hover:border-forest transition-colors whitespace-nowrap"
                 >
                   + Add
                 </button>
