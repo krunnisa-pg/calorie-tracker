@@ -5,13 +5,14 @@ import FoodSearch from "@/components/FoodSearch";
 import AITextSearch from "@/components/AITextSearch";
 import AIImageUpload from "@/components/AIImageUpload";
 import FoodLog from "@/components/FoodLog";
-import type { Food, LogEntry, AIFoodItem } from "@/lib/types";
+import type { Food, LogEntry, AIFoodItem, MealType } from "@/lib/types";
+import { MEAL_TYPES, MEAL_ICONS } from "@/lib/types";
 
 type Tab = "quick" | "text" | "photo";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-function aiItemToLogPayload(item: AIFoodItem, date: string) {
+function aiItemToLogPayload(item: AIFoodItem, meal: MealType, date: string) {
   return {
     foodId: `ai-${item.name.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`,
     foodName: item.name,
@@ -21,6 +22,7 @@ function aiItemToLogPayload(item: AIFoodItem, date: string) {
     fat: item.fat,
     servingSize: item.servingSize,
     quantity: 1,
+    meal,
     date,
   };
 }
@@ -31,10 +33,30 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: "photo", label: "Photo",     icon: "📷" },
 ];
 
+function guessMeal(): MealType {
+  const h = new Date().getHours();
+  if (h < 10) return "Breakfast";
+  if (h < 14) return "Lunch";
+  if (h < 20) return "Dinner";
+  return "Snack";
+}
+
 export default function Home() {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("quick");
+  const [meal, setMeal] = useState<MealType>(guessMeal);
+  const [goal, setGoal] = useState(2000);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("calorieGoal");
+    if (saved) setGoal(Number(saved));
+  }, []);
+
+  const handleGoalChange = (g: number) => {
+    setGoal(g);
+    localStorage.setItem("calorieGoal", String(g));
+  };
 
   const fetchEntries = useCallback(async () => {
     const res = await fetch(`/api/log?date=${today()}`);
@@ -56,6 +78,7 @@ export default function Home() {
         foodId: food.id,
         foodName: food.name,
         quantity: 1,
+        meal,
         date: today(),
       }),
     });
@@ -66,7 +89,7 @@ export default function Home() {
     await fetch("/api/log", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(aiItemToLogPayload(item, today())),
+      body: JSON.stringify(aiItemToLogPayload(item, meal, today())),
     });
     fetchEntries();
   };
@@ -77,16 +100,18 @@ export default function Home() {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
+    <main className="max-w-2xl mx-auto px-4 py-6 pb-12">
       {/* Header */}
-      <header className="mb-6">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-xl">🌿</span>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Calorie Tracker</h1>
+      <header className="flex items-center justify-between mb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xl">🌿</span>
+            <h1 className="text-xl font-semibold text-ink tracking-tight">Calorie Tracker</h1>
+          </div>
+          <p className="text-mist text-sm ml-7">
+            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          </p>
         </div>
-        <p className="text-mist text-sm ml-7">
-          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-        </p>
       </header>
 
       {loading ? (
@@ -99,10 +124,31 @@ export default function Home() {
         </div>
       ) : (
         <>
-          <MacroSummary entries={entries} />
+          <MacroSummary entries={entries} goal={goal} onGoalChange={handleGoalChange} />
 
           {/* Add food panel */}
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm mb-5 overflow-hidden">
+            {/* Meal selector */}
+            <div className="px-4 pt-4 pb-3 border-b border-stone-100">
+              <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-2.5">Logging for</p>
+              <div className="flex gap-2">
+                {MEAL_TYPES.map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMeal(m)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                      meal === m
+                        ? "bg-forest text-white"
+                        : "bg-stone-100 text-mist hover:bg-stone-200 hover:text-ink"
+                    }`}
+                  >
+                    <span>{MEAL_ICONS[m]}</span>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Tab bar */}
             <div className="flex border-b border-stone-100">
               {TABS.map((t) => (

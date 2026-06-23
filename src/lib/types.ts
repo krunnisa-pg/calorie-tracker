@@ -1,3 +1,14 @@
+export type MealType = "Breakfast" | "Lunch" | "Dinner" | "Snack";
+
+export const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner", "Snack"];
+
+export const MEAL_ICONS: Record<MealType, string> = {
+  Breakfast: "🌅",
+  Lunch: "☀️",
+  Dinner: "🌙",
+  Snack: "🍎",
+};
+
 export interface Food {
   id: string;
   name: string;
@@ -18,6 +29,7 @@ export interface LogEntry {
   fat: number;
   servingSize: string;
   quantity: number;
+  meal: MealType;
   date: string;
   createdAt: string;
 }

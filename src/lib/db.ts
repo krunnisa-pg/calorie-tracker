@@ -22,9 +22,15 @@ export function getDb(): Database.Database {
       fat         REAL    NOT NULL,
       servingSize TEXT    NOT NULL,
       quantity    REAL    NOT NULL DEFAULT 1,
+      meal        TEXT    NOT NULL DEFAULT 'Snack',
       date        TEXT    NOT NULL,
       createdAt   TEXT    NOT NULL
     )
   `);
+  // Migrate existing DBs that don't have the meal column yet
+  const cols = db.prepare("PRAGMA table_info(log_entries)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "meal")) {
+    db.exec("ALTER TABLE log_entries ADD COLUMN meal TEXT NOT NULL DEFAULT 'Snack'");
+  }
   return db;
 }
