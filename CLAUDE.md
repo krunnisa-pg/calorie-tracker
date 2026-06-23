@@ -19,6 +19,7 @@ npm run lint       # ESLint check
 | Language | TypeScript |
 | Styling | Tailwind CSS |
 | Database | SQLite via better-sqlite3 |
+| AI | Gemini `gemini-2.5-flash-lite` via `@google/generative-ai` |
 | Runtime | Node.js ≥ 18 |
 
 ## Folder Structure
@@ -39,7 +40,8 @@ src/
   lib/
     db.ts                 # SQLite connection + schema init
     foods.ts              # 24 preset foods with full macros
-    types.ts              # Food and LogEntry interfaces
+    gemini.ts             # Gemini SDK client (analyzeText, analyzeImage)
+    types.ts              # Food, LogEntry, AIFoodItem, AIFoodResult interfaces
 .data/
   calorie-tracker.db      # SQLite database (gitignored)
 docs/
@@ -69,6 +71,20 @@ interface LogEntry {
 | GET | `/api/log?date=YYYY-MM-DD` | Fetch entries for a date |
 | POST | `/api/log` | Add a log entry |
 | DELETE | `/api/log/:id` | Remove a log entry |
+| POST | `/api/ai/text` | AI nutrition lookup from text description |
+| POST | `/api/ai/image` | AI nutrition lookup from meal photo (`multipart/form-data`, field `image`) |
+
+Both AI routes return `AIFoodResult`:
+
+```typescript
+interface AIFoodResult {
+  description: string;
+  totalCalories: number; totalProtein: number; totalCarbs: number; totalFat: number;
+  items: Array<{ name: string; calories: number; protein: number; carbs: number; fat: number; servingSize: string }>;
+}
+```
+
+Requires `GEMINI_API_KEY` in `.env`.
 
 ## What's Next
 

@@ -21,3 +21,21 @@ export interface LogEntry {
   date: string;
   createdAt: string;
 }
+
+export interface AIFoodItem {
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  servingSize: string;
+}
+
+export interface AIFoodResult {
+  description: string;
+  totalCalories: number;
+  totalProtein: number;
+  totalCarbs: number;
+  totalFat: number;
+  items: AIFoodItem[];
+}
