@@ -86,11 +86,18 @@ interface AIFoodResult {
 
 Requires `GEMINI_API_KEY` in `.env`.
 
+## Add Food Modes
+
+Three ways to add food to the log:
+
+1. **Quick Add** — searchable grid of 24 preset foods
+2. **Describe Meal** — plain-English description → Gemini returns items to add individually
+3. **Photo** — upload a meal photo → Gemini identifies foods → preview + confirm before adding
+
 ## What's Next
 
 - Custom quantity / serving size input per entry
 - Date picker to view past days
 - Daily calorie goal with progress bar
-- Custom food entry form
 - Weekly summary chart
 - CSV export

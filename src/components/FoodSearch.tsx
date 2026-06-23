@@ -15,8 +15,7 @@ export default function FoodSearch({ onAdd }: Props) {
   );
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4 mb-6">
-      <h2 className="text-lg font-semibold text-gray-700 mb-3">Add Food</h2>
+    <div>
       <input
         type="text"
         placeholder="Search foods&hellip;"
