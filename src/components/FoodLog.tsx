@@ -11,13 +11,17 @@ export default function FoodLog({ entries, onDelete }: Props) {
   if (entries.length === 0) {
     return (
       <section>
-        <h2 className="text-xs font-semibold text-mist tracking-widest uppercase mb-3">
+        <h2 className="text-xs font-semibold text-mist uppercase tracking-wider mb-3">
           Today&apos;s Log
         </h2>
-        <div className="text-center py-14 border-2 border-dashed border-stone-200 rounded-2xl">
-          <p className="text-3xl mb-2">🍽️</p>
-          <p className="text-sm font-medium text-ink mb-0.5">Nothing logged yet</p>
-          <p className="text-xs text-mist">Add your first meal using the panel above</p>
+        <div className="text-center py-14 bg-white rounded-2xl border border-stone-100">
+          <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-3">
+            <svg className="w-5 h-5 text-mist" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <p className="text-sm font-medium text-ink mb-1">Start tracking your meals</p>
+          <p className="text-xs text-mist">Use the panel above to log what you&apos;ve eaten today</p>
         </div>
       </section>
     );
@@ -35,12 +39,14 @@ export default function FoodLog({ entries, onDelete }: Props) {
 
   return (
     <section>
-      <h2 className="text-xs font-semibold text-mist tracking-widest uppercase mb-4">
-        Today&apos;s Log
-        <span className="ml-2 font-mono font-normal normal-case tracking-normal text-forest">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xs font-semibold text-mist uppercase tracking-wider">
+          Today&apos;s Log
+        </h2>
+        <span className="text-xs font-mono text-mist tabular-nums">
           {totalCount} item{totalCount !== 1 ? "s" : ""}
         </span>
-      </h2>
+      </div>
 
       <div className="flex flex-col gap-5">
         {groups.map(({ meal, items }) => {
@@ -48,15 +54,15 @@ export default function FoodLog({ entries, onDelete }: Props) {
           return (
             <div key={meal}>
               {/* Meal group header */}
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base">{MEAL_ICONS[meal as MealType]}</span>
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm leading-none">{MEAL_ICONS[meal as MealType]}</span>
                   <span className="text-sm font-semibold text-ink">{meal}</span>
-                  <span className="text-xs text-mist">
-                    · {items.length} item{items.length !== 1 ? "s" : ""}
+                  <span className="text-xs text-stone-300">
+                    {items.length} item{items.length !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <span className="font-mono text-sm font-medium text-mist tabular-nums">
+                <span className="font-mono text-xs font-medium text-mist tabular-nums">
                   {Math.round(groupCals)} kcal
                 </span>
               </div>

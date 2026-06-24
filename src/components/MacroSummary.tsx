@@ -34,8 +34,6 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
   const remaining = Math.max(goal - Math.round(totals.calories), 0);
   const over = Math.round(totals.calories) > goal;
 
-  const progressColor =
-    calPct < 75 ? "bg-forest" : calPct < 95 ? "bg-honey" : "bg-rose-500";
   const statusColor =
     calPct < 75 ? "text-forest" : calPct < 95 ? "text-honey" : "text-rose-500";
 
@@ -51,9 +49,9 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
       label: "Protein",
       value: totals.protein,
       pct: (calForMacro.protein / macroTotal) * 100,
-      barColor: "bg-sky-400",
-      tileBg: "bg-sky-50",
-      tileText: "text-sky-600",
+      barColor: "bg-steel",
+      tileBg: "bg-steel-50",
+      tileText: "text-steel",
     },
     {
       label: "Carbs",
@@ -82,20 +80,20 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
   return (
     <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5 mb-5">
       {/* Calorie hero + goal */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-end justify-between mb-4">
         <div>
-          <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-1.5">
+          <p className="text-xs text-mist mb-1.5 uppercase tracking-wider">
             Today
           </p>
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-5xl font-medium text-ink tabular-nums leading-none">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-mono text-5xl font-semibold text-ink tabular-nums leading-none">
               {Math.round(totals.calories).toLocaleString()}
             </span>
-            <span className="text-mist text-sm">kcal</span>
+            <span className="text-mist text-sm leading-none mb-1">kcal</span>
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-right mb-0.5">
           <p className="text-xs text-mist mb-1">Daily goal</p>
           {editing ? (
             <input
@@ -110,7 +108,7 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
           ) : (
             <button
               onClick={() => { setDraft(String(goal)); setEditing(true); }}
-              className="font-mono text-sm font-medium text-mist hover:text-ink transition-colors"
+              className="font-mono text-sm font-medium text-mist hover:text-ink transition-colors group"
               title="Click to change your daily goal"
             >
               {goal.toLocaleString()} kcal
@@ -118,38 +116,45 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
             </button>
           )}
           {over ? (
-            <p className="text-xs mt-0.5 text-rose-500 font-medium">
+            <p className="text-xs mt-1 text-rose-500 font-semibold font-mono tabular-nums">
               +{(Math.round(totals.calories) - goal).toLocaleString()} over
             </p>
           ) : (
-            <p className={`text-xs mt-0.5 font-medium ${statusColor}`}>
-              {remaining.toLocaleString()} remaining
+            <p className={`text-xs mt-1 font-semibold font-mono tabular-nums ${statusColor}`}>
+              {remaining.toLocaleString()} left
             </p>
           )}
         </div>
       </div>
 
-      {/* Calorie progress bar */}
-      <div className="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-4">
+      {/* Calorie progress bar — gradient reveals from left as calories accumulate */}
+      <div className="w-full h-3 bg-stone-100 rounded-full overflow-hidden mb-5">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${progressColor}`}
-          style={{ width: `${calPct}%` }}
+          className="h-full rounded-full transition-all duration-700 ease-out"
+          style={{
+            width: `${calPct}%`,
+            background: "linear-gradient(to right, #2A5F3C 0%, #C17C2B 68%, #F43F5E 92%)",
+          }}
         />
       </div>
 
-      {/* Divider */}
-      <div className="border-t border-stone-100 mb-4" />
-
-      {/* Macro proportion bar */}
-      <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-2">Macros</p>
-      <div className="flex rounded-full overflow-hidden h-2 bg-stone-100 mb-3">
+      {/* Macro section */}
+      <div className="flex items-center justify-between mb-2.5">
+        <p className="text-xs font-semibold text-mist uppercase tracking-wider">Macros</p>
+        {totals.calories > 0 && (
+          <p className="text-xs text-mist font-mono tabular-nums">
+            {macros.map((m) => `${Math.round(m.pct)}%`).join(" · ")}
+          </p>
+        )}
+      </div>
+      <div className="flex rounded-full overflow-hidden h-1.5 bg-stone-100 mb-3">
         {totals.calories === 0 ? (
           <div className="w-full h-full bg-stone-100" />
         ) : (
           macros.map((m) => (
             <div
               key={m.label}
-              className={`${m.barColor} h-full transition-all duration-500`}
+              className={`${m.barColor} h-full transition-all duration-700 ease-out`}
               style={{ width: `${m.pct}%` }}
               title={`${m.label}: ${Math.round(m.pct)}%`}
             />
@@ -160,11 +165,12 @@ export default function MacroSummary({ entries, goal, onGoalChange }: Props) {
       {/* Macro value tiles */}
       <div className="grid grid-cols-3 gap-2">
         {macros.map((m) => (
-          <div key={m.label} className={`text-center ${m.tileBg} rounded-xl py-2.5`}>
-            <p className={`font-mono text-base font-semibold tabular-nums ${m.tileText}`}>
-              {Math.round(m.value)}g
+          <div key={m.label} className={`text-center ${m.tileBg} rounded-xl py-3`}>
+            <p className={`font-mono text-lg font-semibold tabular-nums leading-none ${m.tileText}`}>
+              {Math.round(m.value)}
+              <span className="text-xs font-normal ml-0.5">g</span>
             </p>
-            <p className="text-xs text-mist mt-0.5">{m.label}</p>
+            <p className="text-xs text-mist mt-1">{m.label}</p>
           </div>
         ))}
       </div>

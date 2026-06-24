@@ -103,13 +103,21 @@ export default function AITextSearch({ onAdd }: Props) {
             {result.items.map((item, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between bg-stone-50 rounded-xl px-4 py-3 border border-stone-100"
+                className="flex items-center justify-between bg-ground rounded-xl px-4 py-3 border border-stone-100"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{item.name}</p>
-                  <p className="text-xs text-mist font-mono tabular-nums mt-0.5">
-                    {item.servingSize} &middot; {item.calories} kcal &middot; P{item.protein}g C{item.carbs}g F{item.fat}g
-                  </p>
+                  <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 mt-1">
+                    <span className="text-xs text-mist">{item.servingSize}</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs font-mono font-semibold text-ink tabular-nums">{item.calories}<span className="font-normal text-mist"> kcal</span></span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-steel font-mono tabular-nums">{item.protein}g P</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-honey font-mono tabular-nums">{item.carbs}g C</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-rose-400 font-mono tabular-nums">{item.fat}g F</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => handleAdd(item, i)}

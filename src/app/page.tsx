@@ -27,10 +27,10 @@ function aiItemToLogPayload(item: AIFoodItem, meal: MealType, date: string) {
   };
 }
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: "quick", label: "Quick Add", icon: "⚡" },
-  { key: "text",  label: "Describe",  icon: "✍️" },
-  { key: "photo", label: "Photo",     icon: "📷" },
+const TABS: { key: Tab; label: string }[] = [
+  { key: "quick", label: "Quick Add" },
+  { key: "text",  label: "Describe" },
+  { key: "photo", label: "Photo" },
 ];
 
 function guessMeal(): MealType {
@@ -102,21 +102,24 @@ export default function Home() {
   return (
     <main className="max-w-2xl mx-auto px-4 py-6 pb-16">
       {/* Header */}
-      <header className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center text-lg flex-shrink-0">
-            🌿
-          </div>
-          <div>
-            <h1 className="text-base font-semibold text-ink leading-tight">Calorie Tracker</h1>
-            <p className="text-xs text-mist leading-tight">
-              {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </p>
-          </div>
+      <header className="flex items-end justify-between mb-7">
+        <div>
+          <h1 className="text-2xl font-bold text-ink tracking-tight leading-none">
+            Calorie Tracker
+          </h1>
+          <p className="text-sm text-mist mt-1 leading-none">
+            {new Date().toLocaleDateString("en-US", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+          </p>
+        </div>
+        <div className="w-8 h-8 rounded-full bg-forest flex items-center justify-center flex-shrink-0 mb-0.5">
+          <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5C12 6.5 8 9 8 13a4 4 0 008 0c0-4-4-6.5-4-6.5z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5V20" />
+          </svg>
         </div>
       </header>
 
@@ -136,8 +139,8 @@ export default function Home() {
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm mb-5 overflow-hidden">
             {/* Meal selector */}
             <div className="px-4 pt-4 pb-3 border-b border-stone-100">
-              <p className="text-xs font-semibold text-mist tracking-widest uppercase mb-2.5">
-                Adding to
+              <p className="text-xs text-mist mb-2.5">
+                Logging to
               </p>
               <div className="flex gap-2 flex-wrap">
                 {MEAL_TYPES.map((m) => (
@@ -163,17 +166,15 @@ export default function Home() {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-1.5 relative ${
+                  className={`flex-1 py-3 text-sm font-medium transition-colors relative ${
                     tab === t.key
-                      ? "text-forest"
+                      ? "text-ink"
                       : "text-mist hover:text-ink"
                   }`}
                 >
-                  {/* Active underline indicator */}
                   {tab === t.key && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-forest rounded-t-full" />
+                    <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-forest rounded-t-full" />
                   )}
-                  <span className="text-base leading-none">{t.icon}</span>
                   {t.label}
                 </button>
               ))}

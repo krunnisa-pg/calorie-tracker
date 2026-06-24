@@ -61,17 +61,18 @@ export default function FoodSearch({ onAdd }: Props) {
                     <svg className="w-4 h-4 text-forest flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
-                    <p className="text-sm font-medium text-forest leading-tight truncate">Added!</p>
+                    <p className="text-sm font-medium text-forest leading-tight">Added</p>
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm font-medium text-ink leading-tight group-hover:text-forest transition-colors">
+                    <p className="text-sm font-medium text-ink leading-tight group-hover:text-forest transition-colors truncate">
                       {food.name}
                     </p>
-                    <p className="font-mono text-xs text-mist mt-1 tabular-nums">
-                      {food.calories} kcal
+                    <p className="font-mono text-xs font-semibold text-ink mt-1.5 tabular-nums">
+                      {food.calories}
+                      <span className="font-normal text-mist ml-0.5">kcal</span>
                     </p>
-                    <p className="text-xs text-stone-300 mt-0.5">{food.servingSize}</p>
+                    <p className="text-xs text-mist mt-0.5 truncate">{food.servingSize}</p>
                   </>
                 )}
               </button>

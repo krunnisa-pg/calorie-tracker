@@ -1,6 +1,6 @@
 # Calorie Tracker
 
-A single-page web app for tracking daily food intake with macros. No login, no accounts — just open and track. Looks and feels like a real product.
+A single-page web app for tracking daily food intake with macros. No login, no accounts — just open and track.
 
 ## Running the App
 
@@ -30,19 +30,19 @@ src/
   app/
     page.tsx              # Main page: entries, tab state, meal selector, goal
     layout.tsx            # Root layout + DM Sans/DM Mono font loading
-    globals.css           # Tailwind base + antialiasing
+    globals.css           # Tailwind base, focus ring, selection color, reduced-motion
     api/
       log/route.ts        # GET (by date) + POST (add entry with meal field)
       log/[id]/route.ts   # DELETE (remove entry)
       ai/text/route.ts    # POST: text description → Gemini → AIFoodResult
       ai/image/route.ts   # POST: multipart image → Gemini → AIFoodResult
   components/
-    MacroSummary.tsx      # Calorie goal progress bar + macro proportion bar
+    MacroSummary.tsx      # Gradient calorie bar + macro proportion bar + tiles
     FoodSearch.tsx        # Searchable 24-food grid with add-flash feedback
     FoodLog.tsx           # Log grouped by meal (Breakfast/Lunch/Dinner/Snack)
-    FoodCard.tsx          # Single entry row with always-visible mobile delete
+    FoodCard.tsx          # Entry row with color-coded macro pills, mobile delete
     AITextSearch.tsx      # Describe meal → Gemini → per-item add with confirmation
-    AIImageUpload.tsx     # Photo upload → preview → Gemini → add all or individually
+    AIImageUpload.tsx     # Photo upload → preview → Gemini → add individually
   lib/
     db.ts                 # SQLite init + meal column migration
     foods.ts              # 24 preset foods with full macros
@@ -50,12 +50,8 @@ src/
     types.ts              # Food, LogEntry, MealType, AIFoodItem, AIFoodResult
 .data/
   calorie-tracker.db      # SQLite database (gitignored)
-docs/
-  2026-06-23-initial-build.md
-  2026-06-23-ai-nutrition-routes.md
-  2026-06-23-ai-frontend.md
-  2026-06-23-ralph-loop-polish.md
-PLAN.md                   # Build summary and roadmap
+docs/                     # Session-by-session build logs
+PLAN.md                   # What We Built / What We Improved / Future Roadmap
 ```
 
 ## Design Tokens
@@ -67,9 +63,12 @@ Warm-stone ground palette with forest green accent:
 | `ground` | `#F5F3EE` | Page background |
 | `ink` | `#1A1916` | Primary text |
 | `forest` | `#2A5F3C` | Accent, CTAs, active states |
-| `forest-50` | `#E8F2EC` | Hover fills, tile backgrounds |
-| `honey` | `#C17C2B` | Carbs macro, warning states |
+| `forest-50` | `#E8F2EC` | Hover fills |
+| `honey` | `#C17C2B` | Carbs macro |
+| `steel` | `#4A7FB5` | Protein macro |
 | `mist` | `#928E86` | Secondary text, labels |
+
+The calorie progress bar uses a continuous gradient (`forest → honey → rose`) rather than switching colors — it reveals more warm color as you eat, making progress feel continuous rather than binary.
 
 ## Data Model
 
@@ -96,19 +95,21 @@ interface LogEntry {
 
 ## Features
 
-- **Daily calorie goal** — click-to-edit, persisted in `localStorage`, progress bar turns amber at 75% and red at 95%
-- **Macro proportion bar** — P/C/F displayed as proportional color segments (sky/honey/rose)
-- **Meal categories** — auto-guesses by time of day; entries grouped by Breakfast → Lunch → Dinner → Snack in the log
-- **Three add modes** — Quick Add (24 preset foods), Describe Meal (AI text), Photo (AI image)
-- **Add confirmation** — food cards flash "Added!" on click; AI result items show "✓ Added" state for 1.8s
-- **Mobile delete** — delete button always visible on small screens; hover-only on desktop
+- **Daily calorie goal** — click-to-edit, persisted in `localStorage`, gradient progress bar
+- **Macro proportion bar** — P/C/F as proportional color segments (steel/honey/rose)
+- **Macro tiles** — per-macro gram totals with color-matched tile backgrounds
+- **Meal categories** — auto-guessed by time of day; log grouped by Breakfast → Lunch → Dinner → Snack
+- **Three add modes** — Quick Add (24 preset foods), Describe (AI text), Photo (AI image)
+- **Add confirmation** — food cards flash "Added" on click; AI items show "✓ Added" for 1.8s
+- **Mobile delete** — always visible on small screens; hover-only on desktop
+- **Accessible** — `focus-visible` ring in forest green, `prefers-reduced-motion` support
 
 ## Next Steps
 
-- Deploy to Vercel (zero-config with Next.js)
+- Deploy to Vercel (zero-config with Next.js; add `GEMINI_API_KEY` in dashboard)
 - Date picker to browse past days
 - Food history charts (weekly calorie + macro trends)
-- User preferences (custom calorie goal per day, preferred units)
+- User preferences (custom macro targets, preferred units)
 - Barcode scanning via camera to look up packaged foods
 - Custom quantity / serving size input per log entry
 - CSV export for nutrition data

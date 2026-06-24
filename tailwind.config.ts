@@ -23,6 +23,11 @@ const config: Config = {
           DEFAULT: "#C17C2B",
           50: "#FDF3E7",
         },
+        steel: {
+          DEFAULT: "#4A7FB5",
+          50: "#EDF3FA",
+          100: "#CFDDF0",
+        },
       },
     },
   },

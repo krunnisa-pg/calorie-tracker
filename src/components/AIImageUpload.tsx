@@ -95,11 +95,16 @@ export default function AIImageUpload({ onAdd }: Props) {
       {!preview ? (
         <button
           onClick={() => inputRef.current?.click()}
-          className="w-full border-2 border-dashed border-stone-200 rounded-xl py-10 text-center hover:border-forest hover:bg-forest-50 transition-colors group"
+          className="w-full bg-stone-50 border border-stone-200 rounded-xl py-10 text-center hover:bg-forest-50 hover:border-forest-200 transition-colors group"
         >
-          <p className="text-3xl mb-2">📷</p>
+          <div className="w-10 h-10 rounded-full bg-white border border-stone-200 flex items-center justify-center mx-auto mb-3 group-hover:border-forest-200 transition-colors">
+            <svg className="w-5 h-5 text-mist group-hover:text-forest transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+            </svg>
+          </div>
           <p className="text-sm font-medium text-mist group-hover:text-forest transition-colors">
-            Tap to upload or take a photo
+            Upload a photo of your meal
           </p>
           <p className="text-xs text-stone-300 mt-1">JPEG · PNG · WebP · HEIC</p>
         </button>
@@ -182,13 +187,21 @@ export default function AIImageUpload({ onAdd }: Props) {
             {result.items.map((item, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between bg-stone-50 rounded-xl px-4 py-3 border border-stone-100"
+                className="flex items-center justify-between bg-ground rounded-xl px-4 py-3 border border-stone-100"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{item.name}</p>
-                  <p className="text-xs text-mist font-mono tabular-nums mt-0.5">
-                    {item.servingSize} &middot; {item.calories} kcal &middot; P{item.protein}g C{item.carbs}g F{item.fat}g
-                  </p>
+                  <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 mt-1">
+                    <span className="text-xs text-mist">{item.servingSize}</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs font-mono font-semibold text-ink tabular-nums">{item.calories}<span className="font-normal text-mist"> kcal</span></span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-steel font-mono tabular-nums">{item.protein}g P</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-honey font-mono tabular-nums">{item.carbs}g C</span>
+                    <span className="text-stone-200 text-xs">·</span>
+                    <span className="text-xs text-rose-400 font-mono tabular-nums">{item.fat}g F</span>
+                  </div>
                 </div>
                 <button
                   onClick={() => handleAdd(item, i)}
